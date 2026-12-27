@@ -40,6 +40,31 @@ test("the report", async () => {
   assert.equal(JSON.parse((await run(["--json", "com.used"])).out)[0].id, "com.used");
 });
 
+test("--suggest: every installed app the list recommends removing", async () => {
+  const many = answer({ apps: { "com.used": { last: "2026-12-26 11:00:00" }, "com.quiet": {}, "com.advanced": {}, "com.unknown": {}, "com.gone": { installed: false } } });
+  const labels = async () => ({ "com.used": { removal: "Recommended" }, "com.quiet": { removal: "Recommended" }, "com.gone": { removal: "Recommended" }, "com.advanced": { removal: "Advanced" } });
+  const r = await run(["--suggest"], { read: async () => many, labels });
+  assert.equal(r.code, 0);
+  assert.equal(r.out, `The community list recommends removing 2 of the apps on this phone.
+
+Nothing found that speaks against 1, looked at one by one:
+  com.quiet
+
+Something speaks against 1:
+  com.used: Last opened 1 day ago, once in all that the phone remembers
+
+Before you remove several, run the tool once with all of their names.
+`);
+  assert.deepEqual(JSON.parse((await run(["--suggest", "--json"], { read: async () => many, labels })).out).map((x: { id: string }) => x.id), ["com.quiet", "com.used"]);
+  const down = await run(["--suggest"], { labels: async () => { throw new Error("down"); } });
+  assert.deepEqual([down.code, down.out, down.err], [2, "", "The community list could not be read: down\n"]);
+  for (const bad of [["--suggest", "com.quiet"], ["--suggest", "--no-list"]]) {
+    const r = await run(bad);
+    assert.equal(r.code, 2);
+    assert.match(r.err, /^--suggest takes no package names and needs the community list/);
+  }
+});
+
 test("without the list it still answers, but not that all is well", async () => {
   const labels = async () => { throw new Error("HTTP 503"); };
   const down = await run(["com.quiet"], { labels });

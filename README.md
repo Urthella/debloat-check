@@ -38,6 +38,15 @@ node src/cli.ts --json PACKAGE...
 node src/cli.ts --adb C:/platform-tools/adb.exe PACKAGE...
 ```
 
+To see where to start, let it go through every app the community list recommends removing:
+
+```
+node src/cli.ts --suggest
+```
+
+It prints the ones nothing speaks against, and the others with the main reason. Each is looked at on its own, and
+the exit code is 0 whatever it finds.
+
 Name the packages you want to remove together in one go. Two PDF readers that you remove at the same time cannot
 stand in for each other, and the report takes that into account.
 
