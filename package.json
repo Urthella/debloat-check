@@ -1,0 +1,19 @@
+{
+  "name": "debloat-check",
+  "version": "0.1.0",
+  "description": "Before you remove a preinstalled Android app: do you use it, what does it open, and what is left to do its job?",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "node --test test/*.test.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2"
+  }
+}
